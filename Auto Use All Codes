@@ -1,0 +1,146 @@
+‎-- GUI Auto Redeem + Auto Detect Code System
+‎-- LocalScript
+‎
+‎local Players = game:GetService("Players")
+‎local ReplicatedStorage = game:GetService("ReplicatedStorage")
+‎local player = Players.LocalPlayer
+‎
+‎-- 🧪 Test code (must be valid)
+‎local TestCode = "ARISE"
+‎
+‎-- 📜 All codes
+‎local Codes = {
+‎    "ARISE",
+‎    "CROSSOVER",
+‎    "UPDATE",
+‎    "FREEGEMS",
+‎    "WINTERPART2",
+‎    "OVERLORD",
+‎    "NAZARICK",
+‎    "DELAYCODE",
+‎    "ARCRELEASE",
+‎    "NEWGUILDSUPGRADE",
+‎    "ZEROPASS2",
+‎    "XmasPart1",
+‎    "ZeroPass",
+‎    "World3",
+‎    "ACCESSORYUPDATE",
+‎    "GSRRANK",
+‎    "ZEROPART2",
+‎    "ZEROWORLD",
+‎    "ZEROUPDATE",
+‎    "ONLINEPASS2",
+‎    "CHAOTICRUSH",
+‎    "ONLINEPASS",
+‎    "GIANTMONARCH",
+‎    "DELAYEDBATTLE",
+‎}
+‎
+‎-- 🔍 Keywords to detect redeem remotes
+‎local Keywords = {"code","redeem","claim","gift","promo"}
+‎
+‎local FoundRemote, RemoteType
+‎local Running = false
+‎
+‎-- 🔎 Name match
+‎local function matchName(name)
+‎    name = string.lower(name)
+‎    for _, k in ipairs(Keywords) do
+‎        if string.find(name, k) then
+‎            return true
+‎        end
+‎    end
+‎end
+‎
+‎-- 🧠 Auto detect redeem system
+‎local function DetectRemote()
+‎    for _, obj in ipairs(ReplicatedStorage:GetDescendants()) do
+‎        if (obj:IsA("RemoteEvent") or obj:IsA("RemoteFunction")) and matchName(obj.Name) then
+‎            local success = pcall(function()
+‎                if obj:IsA("RemoteEvent") then
+‎                    obj:FireServer(TestCode)
+‎                else
+‎                    obj:InvokeServer(TestCode)
+‎                end
+‎            end)
+‎            if success then
+‎                FoundRemote = obj
+‎                RemoteType = obj.ClassName
+‎                return true
+‎            end
+‎        end
+‎    end
+‎    return false
+‎end
+‎
+‎-- 🚀 Redeem process
+‎local function RedeemCodes()
+‎    if not FoundRemote and not DetectRemote() then
+‎        warn("❌ Code system not found")
+‎        return
+‎    end
+‎
+‎    Running = true
+‎    for _, code in ipairs(Codes) do
+‎        if not Running then break end
+‎        pcall(function()
+‎            if RemoteType == "RemoteEvent" then
+‎                FoundRemote:FireServer(code)
+‎            else
+‎                FoundRemote:InvokeServer(code)
+‎            end
+‎            print("Redeemed:", code)
+‎        end)
+‎        task.wait(1)
+‎    end
+‎    Running = false
+‎end
+‎
+‎-- ================= GUI =================
+‎
+‎local gui = Instance.new("ScreenGui", player.PlayerGui)
+‎gui.Name = "AutoRedeemGUI"
+‎
+‎local frame = Instance.new("Frame", gui)
+‎frame.Size = UDim2.fromScale(0.25, 0.2)
+‎frame.Position = UDim2.fromScale(0.38, 0.35)
+‎frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+‎frame.BorderSizePixel = 0
+‎frame.Active = true
+‎frame.Draggable = true
+‎
+‎local corner = Instance.new("UICorner", frame)
+‎corner.CornerRadius = UDim.new(0, 12)
+‎
+‎local title = Instance.new("TextLabel", frame)
+‎title.Size = UDim2.new(1,0,0.3,0)
+‎title.BackgroundTransparency = 1
+‎title.Text = "Arise Crossover Auto Redeem"
+‎title.TextColor3 = Color3.new(1,1,1)
+‎title.TextScaled = true
+‎title.Font = Enum.Font.GothamBold
+‎
+‎local button = Instance.new("TextButton", frame)
+‎button.Size = UDim2.new(0.8,0,0.35,0)
+‎button.Position = UDim2.new(0.1,0,0.5,0)
+‎button.Text = "▶ START"
+‎button.TextScaled = true
+‎button.Font = Enum.Font.GothamBold
+‎button.BackgroundColor3 = Color3.fromRGB(0,170,0)
+‎button.TextColor3 = Color3.new(1,1,1)
+‎
+‎local btnCorner = Instance.new("UICorner", button)
+‎btnCorner.CornerRadius = UDim.new(0, 10)
+‎
+‎-- 🖱️ Button toggle
+‎button.MouseButton1Click:Connect(function()
+‎    if not Running then
+‎        button.Text = "■ STOP"
+‎        button.BackgroundColor3 = Color3.fromRGB(170,0,0)
+‎        task.spawn(RedeemCodes)
+‎    else
+‎        Running = false
+‎        button.Text = "▶ START"
+‎        button.BackgroundColor3 = Color3.fromRGB(0,170,0)
+‎    end
+‎end)
